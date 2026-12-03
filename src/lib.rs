@@ -1,7 +1,7 @@
 //! Package mirror management for SigmaOS.
 //!
 //! Manages mirror lists, ranking by speed, and selection for package downloads.
-//! Inspired by Arch Linux's pacman-mirrors but implemented as standalone Rust.
+//! SigmaOS-native component's pacman-mirrors but implemented as standalone Rust.
 
 use std::collections::HashMap;
 use std::fmt;
