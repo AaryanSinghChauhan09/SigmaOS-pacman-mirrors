@@ -87,7 +87,9 @@ impl MirrorManager {
     }
 
     pub fn remove_mirror(&mut self, url: &str) -> Result<(), MirrorError> {
-        self.mirrors.remove(url).ok_or_else(|| MirrorError::MirrorNotFound(url.to_string()))?;
+        self.mirrors
+            .remove(url)
+            .ok_or_else(|| MirrorError::MirrorNotFound(url.to_string()))?;
         Ok(())
     }
 
@@ -120,15 +122,19 @@ impl MirrorManager {
     }
 
     pub fn sync_mirror(&mut self, url: &str) -> Result<(), MirrorError> {
-        let mirror = self.mirrors.get_mut(url)
+        let mirror = self
+            .mirrors
+            .get_mut(url)
             .ok_or_else(|| MirrorError::MirrorNotFound(url.to_string()))?;
         let start = Instant::now();
         // Simulate sync delay
         std::thread::sleep(Duration::from_millis(1));
-        mirror.last_sync = Some(std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs());
+        mirror.last_sync = Some(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs(),
+        );
         mirror.response_time_ms = Some(start.elapsed().as_millis() as u64);
         Ok(())
     }
@@ -171,8 +177,10 @@ mod tests {
     fn test_rank_by_speed_aaa() {
         // Arrange
         let mut mgr = MirrorManager::new();
-        mgr.add_mirror(Mirror::new("https://slow.example.com", "US").with_response_time(200)).unwrap();
-        mgr.add_mirror(Mirror::new("https://fast.example.com", "DE").with_response_time(20)).unwrap();
+        mgr.add_mirror(Mirror::new("https://slow.example.com", "US").with_response_time(200))
+            .unwrap();
+        mgr.add_mirror(Mirror::new("https://fast.example.com", "DE").with_response_time(20))
+            .unwrap();
 
         // Act
         let ranked = mgr.rank_by_speed();
@@ -186,13 +194,18 @@ mod tests {
     fn test_sync_mirror_aaa() {
         // Arrange
         let mut mgr = MirrorManager::new();
-        mgr.add_mirror(Mirror::new("https://mirror.example.com", "US")).unwrap();
+        mgr.add_mirror(Mirror::new("https://mirror.example.com", "US"))
+            .unwrap();
 
         // Act
         let res = mgr.sync_mirror("https://mirror.example.com");
 
         // Assert
         assert!(res.is_ok());
-        assert!(mgr.get_mirror("https://mirror.example.com").unwrap().last_sync.is_some());
+        assert!(mgr
+            .get_mirror("https://mirror.example.com")
+            .unwrap()
+            .last_sync
+            .is_some());
     }
 }

@@ -7,7 +7,8 @@ use sigmaos_pacman_mirrors::{Mirror, MirrorManager};
 fn crate_links_and_runs() {
     // Arrange
     let mut mgr = MirrorManager::new();
-    mgr.add_mirror(Mirror::new("https://mirror.example.com", "US").with_response_time(50)).unwrap();
+    mgr.add_mirror(Mirror::new("https://mirror.example.com", "US").with_response_time(50))
+        .unwrap();
 
     // Act
     let best = mgr.best_mirror();
