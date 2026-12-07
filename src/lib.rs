@@ -3,6 +3,7 @@
 //! Manages mirror lists, ranking by speed, and selection for package downloads.
 //! SigmaOS-native component's pacman-mirrors but implemented as standalone Rust.
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 use std::time::{Duration, Instant};
@@ -14,6 +15,7 @@ pub enum MirrorError {
     InvalidUrl,
     MirrorNotFound(String),
     SyncFailed,
+    Io(String),
 }
 
 impl fmt::Display for MirrorError {
@@ -23,6 +25,7 @@ impl fmt::Display for MirrorError {
             Self::InvalidUrl => write!(f, "invalid mirror URL"),
             Self::MirrorNotFound(m) => write!(f, "mirror not found: {m}"),
             Self::SyncFailed => write!(f, "mirror sync failed"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -30,7 +33,7 @@ impl fmt::Display for MirrorError {
 impl std::error::Error for MirrorError {}
 
 /// Mirror entry.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Mirror {
     pub url: String,
     pub country: String,
@@ -64,7 +67,7 @@ impl Mirror {
 }
 
 /// Mirror manager.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MirrorManager {
     mirrors: HashMap<String, Mirror>,
 }
@@ -137,6 +140,45 @@ impl MirrorManager {
         );
         mirror.response_time_ms = Some(start.elapsed().as_millis() as u64);
         Ok(())
+    }
+
+    /// Enable or disable a mirror.
+    pub fn set_enabled(&mut self, url: &str, enabled: bool) -> Result<(), MirrorError> {
+        let m = self
+            .mirrors
+            .get_mut(url)
+            .ok_or_else(|| MirrorError::MirrorNotFound(url.to_string()))?;
+        m.enabled = enabled;
+        Ok(())
+    }
+
+    /// Record a measured response time and sync timestamp for a mirror.
+    pub fn record_response(&mut self, url: &str, ms: u64) -> Result<(), MirrorError> {
+        let m = self
+            .mirrors
+            .get_mut(url)
+            .ok_or_else(|| MirrorError::MirrorNotFound(url.to_string()))?;
+        m.response_time_ms = Some(ms);
+        m.last_sync = Some(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs(),
+        );
+        Ok(())
+    }
+
+    /// Persist manager state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), MirrorError> {
+        let data =
+            serde_json::to_string_pretty(self).map_err(|e| MirrorError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| MirrorError::Io(e.to_string()))
+    }
+
+    /// Load persisted state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, MirrorError> {
+        let data = std::fs::read_to_string(path).map_err(|e| MirrorError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| MirrorError::Io(e.to_string()))
     }
 }
 
