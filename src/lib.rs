@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! Package mirror management for SigmaOS.
 //!
 //! Manages mirror lists, ranking by speed, and selection for package downloads.

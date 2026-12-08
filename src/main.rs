@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-pacman-mirrors — mirror manager CLI.
 //!
 //! Commands (state at --file PATH or $XDG_DATA_HOME/sigmaos/mirrors.json):
