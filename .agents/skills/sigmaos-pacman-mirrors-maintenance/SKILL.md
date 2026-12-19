@@ -1,6 +1,6 @@
 ---
 name: sigmaos-pacman-mirrors-maintenance
-description: Maintain SigmaOS-pacman-mirrors (system): Package mirror management with ranking, speed testing, and sync
+description: "Maintain SigmaOS-pacman-mirrors (system): Package mirror management with ranking, speed testing, and sync"
 ---
 
 # SigmaOS-pacman-mirrors Maintenance & Parity Skill
