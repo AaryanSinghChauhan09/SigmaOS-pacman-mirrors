@@ -4,7 +4,7 @@ Package mirror management with ranking, speed testing, and sync
 
 ## Overview
 
-`SigmaOS-pacman-mirrors` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-pacman-mirrors` — Package mirror management with ranking, speed testing, and sync. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
