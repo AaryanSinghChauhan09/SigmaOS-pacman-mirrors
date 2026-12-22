@@ -2,7 +2,7 @@
 name = "sigmaos-pacman-mirrors"
 version = "0.1.0"
 edition = "2021"
-description = "Package mirror management for SigmaOS"
+description = "Package mirror management with ranking, speed testing, and sync"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-pacman-mirrors"
 
