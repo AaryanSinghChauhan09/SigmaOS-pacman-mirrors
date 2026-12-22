@@ -4,7 +4,7 @@ Package mirror management with ranking, speed testing, and sync
 
 ## Component contract
 
-- **Provides:** mirror-management, package-mirrors, speed-ranking
+- **Provides:** `mirror-management`, `package-mirrors`, `speed-ranking`
 - **Maturity:** Implemented
 - **Language:** rust
 
