@@ -4,6 +4,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 description = "Package mirror management with ranking, speed testing, and sync"
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
